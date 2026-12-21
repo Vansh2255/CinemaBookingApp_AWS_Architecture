@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cinema-backend
+  labels:
+    app: cinema-backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: cinema-backend
+  template:
+    metadata:
+      labels:
+        app: cinema-backend
+    spec:
+      containers:
+      - name: backend
+        image: 345471469153.dkr.ecr.ap-southeast-2.amazonaws.com/leetam-ecr-cinema-booking:latest
+        ports:
+        - containerPort: 3000
+        env:
+        - name: DATABASE_URL
+          value: "postgresql://cinema:cinema123@postgres:5432/cinemadb"
+        - name: REDIS_URL
+          value: "redis://redis:6379"
+        - name: NODE_ENV
+          value: "production"
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "200m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cinema-backend
+spec:
+  selector:
+    app: cinema-backend
+  ports:
+  - port: 80
+    targetPort: 3000
+  type: ClusterIP
