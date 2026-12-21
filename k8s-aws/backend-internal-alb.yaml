@@ -1,0 +1,41 @@
+# Example backend Deployment + Internal ALB Service (AWS)
+# Replace the image with your ECR URI
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cinema-backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cinema-backend
+  template:
+    metadata:
+      labels:
+        app: cinema-backend
+    spec:
+      containers:
+      - name: cinema-backend
+        image: 345471469153.dkr.ecr.ap-southeast-2.amazonaws.com/leetam-ecr-cinema-booking:latest
+        ports:
+        - containerPort: 3000
+        envFrom:
+        - secretRef:
+            name: cinema-backend-secret
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cinema-backend
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-internal: "true"
+    service.beta.kubernetes.io/aws-load-balancer-scheme: internal
+spec:
+  type: LoadBalancer
+  selector:
+    app: cinema-backend
+  ports:
+  - port: 80
+    targetPort: 3000
+    protocol: TCP
